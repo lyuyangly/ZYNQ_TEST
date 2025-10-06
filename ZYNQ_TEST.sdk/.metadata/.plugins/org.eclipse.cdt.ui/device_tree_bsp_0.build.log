@@ -1,0 +1,6 @@
+09:34:04 **** Clean-only build of project device_tree_bsp_0 ****
+make -k clean 
+make: 对“clean”无需做任何事。
+
+09:34:05 Build Finished (took 611ms)
+

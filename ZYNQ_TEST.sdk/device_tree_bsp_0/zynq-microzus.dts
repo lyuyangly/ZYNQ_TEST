@@ -1,0 +1,125 @@
+/*
+ * Xilinx MicroZus Board
+ */
+/dts-v1/;
+/include/ "zynq-7000.dtsi"
+
+/ {
+    model = "Zynq MicroZus Board";
+
+    chosen {
+        bootargs = "console=ttyPS0,115200 root=/dev/mmcblk0p2 rw earlyprintk rootfstype=ext4 rootwait devtmpfs.mount=1 earlycon";
+        //bootargs = "console=ttyPS0,115200 root=/dev/mtdblock4 rw earlyprintk rootfstype=jffs2 rootwait devtmpfs.mount=1 earlycon";
+        stdout-path = "serial0:115200n8";
+    };
+
+    aliases {
+        ethernet0 = &gem0;
+        serial0 = &uart1;
+        spi0 = &qspi;
+    };
+
+    memory@0 {
+        device_type = "memory";
+        reg = <0x0 0x30000000>;
+    };
+
+    framebuffer@30000000 {
+        status = "okay";
+        compatible = "simple-framebuffer";
+        reg = <0x30000000 0x1d4c00>;
+        width = <0x320>;
+        height = <0x258>;
+        stride = <0xc80>;
+        format = "a8r8g8b8";
+    };
+
+    usb_phy0: usb_phy {
+        compatible = "usb-nop-xceiv";
+        #phy-cells = <0x0>;
+        reset-gpios = <&gpio0 46 1>;
+    };
+};
+
+&clkc {
+    ps-clk-frequency = <33333333>;
+};
+
+&qspi {
+    u-boot,dm-pre-reloc;
+    status = "okay";
+    num-cs = <1>;
+    flash@0 {
+        compatible = "w25q128", "w25q256", "s25fl128s";
+        reg = <0x00>;
+        #address-cells = <1>;
+        #size-cells = <1>;
+        spi-max-frequency = <0x2faf080>;
+        // 5MiB
+        partition@0 {
+            label = "boot";
+            reg = <0x00 0x500000>;
+        };
+
+        // 128 KiB
+        partition@1 {
+            label = "bootenv";
+            reg = <0x500000 0x20000>;
+        };
+
+        // 128 KiB
+        partition@2 {
+            label = "devicetree";
+            reg = <0x520000 0x20000>;
+        };
+
+        // 4.75 MiB
+        partition@3 {
+            label = "kernel";
+            reg = <0x540000 0x4c0000>;
+        };
+
+        // 6 MiB
+        partition@4 {
+            label = "rootfs";
+            reg = <0xa00000 0x600000>;
+        };
+    };
+};
+
+&uart1 {
+    u-boot,dm-pre-reloc;
+    status = "okay";
+};
+
+&gem0 {
+    status = "okay";
+    phy-mode = "rgmii-id";
+    phy-handle = <&gem_phy0>;
+    local-mac-address = [00 0a 35 00 1e 53];
+    mdio {
+        gem_phy0: gem_phy {
+            compatible = "realtek,RTL8211E";
+            device_type = "ethernet-phy";
+        };
+    };
+};
+
+&sdhci0 {
+    u-boot,dm-pre-reloc;
+    status = "okay";
+    xlnx,has-cd = <0x01>;
+    xlnx,has-power = <0x00>;
+    xlnx,has-wp = <0x01>;
+};
+
+&sdhci1 {
+    status = "okay";
+};
+
+&usb0 {
+    status = "okay";
+    dr_mode = "host";
+    usb-phy = <&usb_phy0>;
+};
+
